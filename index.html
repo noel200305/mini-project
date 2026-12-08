@@ -4,758 +4,707 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StockWise AI - Inventory Management</title>
+<title>StockWise AI</title>
 
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+:root {
+  --purple: #7964e8;
+  --dark: #211e3b;
+  --bg: #f4f5fb;
+  --white: #fff;
+  --text: #25243b;
+  --muted: #85869a;
 }
-
+* { box-sizing: border-box; }
 body {
-    font-family: Arial, sans-serif;
-    background: #f4f6fc;
-    color: #25243b;
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
 }
-
 .sidebar {
-    width: 230px;
-    height: 100vh;
-    position: fixed;
-    background: #211e3b;
-    color: white;
-    padding: 25px 18px;
+  width: 240px;
+  height: 100vh;
+  position: fixed;
+  background: var(--dark);
+  padding: 25px 15px;
+  color: white;
 }
-
 .logo {
-    font-size: 23px;
-    font-weight: bold;
-    color: #a99aff;
-    margin-bottom: 40px;
+  font-size: 23px;
+  font-weight: bold;
+  color: #a99aff;
+  margin-bottom: 35px;
 }
-
-.sidebar a {
-    display: block;
-    padding: 14px;
-    margin-bottom: 8px;
-    color: white;
-    text-decoration: none;
-    border-radius: 8px;
+.nav button {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin: 5px 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
 }
-
-.sidebar a:hover {
-    background: #49416e;
+.nav button:hover,
+.nav button.active {
+  background: #49416e;
 }
-
 main {
-    margin-left: 230px;
-    padding: 30px;
+  margin-left: 240px;
+  padding: 28px;
 }
-
 header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-    gap: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 25px;
 }
-
-h1 {
-    font-size: 27px;
-}
-
-.subtitle {
-    color: #888;
-    margin-top: 8px;
-}
-
+h1 { font-size: 27px; }
+h2 { font-size: 19px; }
+.subtitle { color: var(--muted); }
 button {
-    background: #7964e8;
-    color: white;
-    border: none;
-    padding: 11px 16px;
-    border-radius: 7px;
-    cursor: pointer;
+  cursor: pointer;
 }
-
-button:hover {
-    background: #5e4bd0;
+.primary {
+  background: var(--purple);
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 11px 16px;
 }
-
-input, select {
-    padding: 11px;
-    border: 1px solid #ddd;
-    border-radius: 7px;
-    margin: 5px;
+.secondary {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  padding: 10px 13px;
 }
-
 .stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 15px;
 }
-
 .card, .panel {
-    background: white;
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px #00000008;
+  background: var(--white);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 3px 15px #00000008;
 }
-
-.card p {
-    color: #888;
+.card {
+  cursor: pointer;
 }
-
+.card:hover {
+  transform: translateY(-3px);
+}
+.card p { color: var(--muted); }
 .card h2 {
-    color: #7964e8;
-    margin-top: 15px;
-    font-size: 25px;
+  color: var(--purple);
+  font-size: 25px;
 }
-
 .grid {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 18px;
-    margin-top: 20px;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 18px;
+  margin-top: 20px;
 }
-
-.panel h2 {
-    margin-bottom: 18px;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-th, td {
-    padding: 13px 8px;
-    border-bottom: 1px solid #eee;
-    text-align: left;
-    font-size: 12px;
-}
-
-th {
-    color: #888;
-}
-
-.status {
-    font-weight: bold;
-}
-
-.low {
-    color: #e49b3f;
-}
-
-.critical {
-    color: #df5966;
-}
-
-.good {
-    color: #32a77a;
-}
-
+.view { display: none; }
+.view.active { display: block; }
 .chart {
-    height: 170px;
-    display: flex;
-    align-items: end;
-    justify-content: space-around;
-    border-bottom: 1px solid #ddd;
+  height: 180px;
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  border-bottom: 1px solid #ddd;
 }
-
 .bar {
-    width: 25px;
-    background: #8874ed;
-    border-radius: 5px 5px 0 0;
+  width: 30px;
+  background: #8874ed;
+  border-radius: 5px 5px 0 0;
 }
-
-.bar:nth-child(even) {
-    background: #75cdb0;
-}
-
+.bar:nth-child(even) { background: #75cdb0; }
 .months {
-    display: flex;
-    justify-content: space-around;
-    margin-top: 10px;
-    color: #888;
-    font-size: 11px;
+  display: flex;
+  justify-content: space-around;
+  color: #888;
+  font-size: 12px;
+  margin-top: 10px;
 }
-
 .ai-box {
-    background: #f0edff;
-    padding: 15px;
-    border-radius: 10px;
-    line-height: 1.6;
-    margin-bottom: 15px;
+  background: #f0edff;
+  padding: 15px;
+  border-radius: 10px;
+  line-height: 1.6;
 }
-
-.workflow {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 20px;
+input, select {
+  padding: 11px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  margin: 5px;
 }
-
-.step {
-    flex: 1;
-    text-align: center;
-    padding: 18px 8px;
-    background: #f0edff;
-    border-radius: 10px;
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
 }
-
-.step h3 {
-    color: #7964e8;
-    font-size: 13px;
-    margin-bottom: 8px;
+th, td {
+  padding: 13px 8px;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+  font-size: 12px;
 }
-
-.step p {
-    font-size: 11px;
-    color: #777;
-}
-
-.arrow {
-    color: #7964e8;
-    font-size: 20px;
-}
-
+th { color: #888; }
+.low { color: #d99543; font-weight: bold; }
+.critical { color: #df6670; font-weight: bold; }
+.good { color: #32a77a; font-weight: bold; }
 .actions button {
-    padding: 6px 8px;
-    margin: 2px;
-    font-size: 10px;
+  padding: 6px;
+  margin: 2px;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 5px;
 }
-
+.workflow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 25px;
+}
+.step {
+  flex: 1;
+  background: #f0edff;
+  padding: 18px 8px;
+  text-align: center;
+  border-radius: 9px;
+}
+.step h3 {
+  color: var(--purple);
+  font-size: 13px;
+}
+.step p {
+  color: #888;
+  font-size: 11px;
+}
+.arrow { color: var(--purple); }
+.alert-item {
+  padding: 12px;
+  margin: 8px 0;
+  background: #fff2ed;
+  border-radius: 8px;
+}
 .modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: #0008;
-    justify-content: center;
-    align-items: center;
-    padding: 15px;
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #0008;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
 }
-
 .modal-content {
-    background: white;
-    padding: 25px;
-    border-radius: 12px;
-    width: 350px;
-    max-width: 100%;
+  background: white;
+  padding: 25px;
+  width: 350px;
+  max-width: 100%;
+  border-radius: 12px;
 }
-
 .modal-content input,
 .modal-content select {
-    width: 100%;
-    margin: 7px 0;
+  width: 100%;
+  margin: 7px 0;
 }
-
-.dark {
-    background: #171728;
-    color: white;
-}
-
-.dark .card,
-.dark .panel,
-.dark .modal-content {
-    background: #292841;
-    color: white;
-}
-
-.dark .ai-box,
-.dark .step {
-    background: #393354;
-    color: white;
-}
-
-.dark td {
-    border-color: #44415b;
-}
-
 footer {
-    text-align: center;
-    color: #999;
-    padding: 25px;
+  text-align: center;
+  color: #999;
+  padding: 25px;
 }
-
-@media(max-width: 950px) {
-    .stats {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .grid {
-        grid-template-columns: 1fr;
-    }
+body.dark {
+  --bg: #171728;
+  --white: #292841;
+  --text: #fff;
+  --muted: #aaa;
 }
-
-@media(max-width: 600px) {
-    .sidebar {
-        width: 65px;
-        padding: 15px 5px;
-    }
-
-    .logo {
-        font-size: 11px;
-    }
-
-    .sidebar a {
-        font-size: 0;
-        text-align: center;
-    }
-
-    main {
-        margin-left: 65px;
-        padding: 15px;
-    }
-
-    .stats {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .workflow {
-        flex-wrap: wrap;
-    }
-
-    .step {
-        min-width: 40%;
-    }
-
-    .arrow {
-        display: none;
-    }
-
-    header {
-        flex-wrap: wrap;
-    }
+body.dark .panel,
+body.dark .card {
+  color: white;
+}
+body.dark input {
+  background: #292841;
+  color: white;
+}
+@media(max-width:950px) {
+  .stats { grid-template-columns: repeat(2,1fr); }
+  .grid { grid-template-columns: 1fr; }
+}
+@media(max-width:650px) {
+  .sidebar { width: 65px; padding: 15px 5px; }
+  .logo { font-size: 10px; }
+  .nav button { font-size: 0; text-align: center; }
+  main { margin-left: 65px; padding: 14px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .workflow { flex-wrap: wrap; }
+  .step { min-width: 40%; }
+  .arrow { display: none; }
+  header { flex-wrap: wrap; }
 }
 </style>
 </head>
 
 <body>
 
-<div class="sidebar">
-    <div class="logo">✦ StockWise AI</div>
-    <a href="#dashboard">▦ Dashboard</a>
-    <a href="#inventory">▤ Inventory</a>
-    <a href="#alerts">⚑ Stock Alerts</a>
-    <a href="#reports">▥ Reports</a>
-    <a href="#assistant">✧ AI Assistant</a>
-    <a href="#workflow">⌘ AI Workflow</a>
-</div>
+<aside class="sidebar">
+  <div class="logo">✦ StockWise AI</div>
+  <nav class="nav">
+    <button class="active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
+    <button onclick="showPage('inventory',this)">▤ Inventory</button>
+    <button onclick="showPage('alerts',this)">⚑ Stock Alerts</button>
+    <button onclick="showPage('reports',this)">▥ Reports</button>
+    <button onclick="showPage('assistant',this)">✧ AI Assistant</button>
+    <button onclick="showPage('workflow',this)">⌘ AI Workflow</button>
+  </nav>
+</aside>
 
-<main id="dashboard">
+<main>
 
+<!-- DASHBOARD -->
+<section class="view active" id="dashboard">
 <header>
-    <div>
-        <h1>Inventory Dashboard</h1>
-        <p class="subtitle">Welcome to your StockWise AI system</p>
-    </div>
-    <div>
-        <button onclick="toggleTheme()">🌙 Theme</button>
-        <button onclick="openModal()">+ Add Product</button>
-    </div>
+  <div>
+    <h1>Inventory Dashboard</h1>
+    <p class="subtitle">Welcome to StockWise AI</p>
+  </div>
+  <button class="primary" onclick="openModal()">+ Add Product</button>
 </header>
 
-<section class="stats">
-    <div class="card">
-        <p>Total Products</p>
-        <h2 id="totalProducts">0</h2>
-    </div>
+<div class="stats">
+  <div class="card" onclick="showPage('inventory')">
+    <p>Total Products</p>
+    <h2 id="total">4</h2>
+  </div>
+  <div class="card" onclick="showPage('reports')">
+    <p>Stock Value</p>
+    <h2 id="value">€0</h2>
+  </div>
+  <div class="card" onclick="showPage('alerts')">
+    <p>Low Stock Alerts</p>
+    <h2 id="alerts">0</h2>
+  </div>
+  <div class="card" onclick="showPage('inventory')">
+    <p>Total Stock Units</p>
+    <h2 id="units">0</h2>
+  </div>
+</div>
 
-    <div class="card">
-        <p>Total Stock Units</p>
-        <h2 id="totalUnits">0</h2>
+<div class="grid">
+  <div class="panel">
+    <h2>Inventory Statistics</h2>
+    <p>Monthly stock movement</p>
+    <div class="chart">
+      <div class="bar" style="height:45%"></div>
+      <div class="bar" style="height:70%"></div>
+      <div class="bar" style="height:55%"></div>
+      <div class="bar" style="height:85%"></div>
+      <div class="bar" style="height:65%"></div>
+      <div class="bar" style="height:95%"></div>
     </div>
+    <div class="months">
+      <span>Jul</span><span>Aug</span><span>Sep</span>
+      <span>Oct</span><span>Nov</span><span>Dec</span>
+    </div>
+  </div>
 
-    <div class="card">
-        <p>Inventory Value</p>
-        <h2 id="stockValue">€0</h2>
+  <div class="panel">
+    <h2>✧ AI Assistant</h2>
+    <div class="ai-box">
+      <b>Inventory Insight</b>
+      <p id="insight">Checking inventory...</p>
     </div>
-
-    <div class="card">
-        <p>Low Stock Alerts</p>
-        <h2 id="alertCount">0</h2>
-    </div>
+    <br>
+    <button class="primary" onclick="showPage('assistant')">
+      Open AI Assistant
+    </button>
+  </div>
+</div>
 </section>
 
-<section class="grid">
+<!-- INVENTORY -->
+<section class="view" id="inventory">
+<header>
+  <div>
+    <h1>Product Inventory</h1>
+    <p class="subtitle">Manage all your products</p>
+  </div>
+  <button class="primary" onclick="openModal()">+ Add Product</button>
+</header>
 
-    <div class="panel" id="reports">
-        <h2>Inventory Statistics</h2>
-        <p class="subtitle">Monthly stock movement</p>
+<div class="panel">
+  <input id="search" placeholder="Search products..." oninput="render()">
+  <select id="categoryFilter" onchange="render()">
+    <option value="">All Categories</option>
+    <option>Electronics</option>
+    <option>Accessories</option>
+    <option>Home</option>
+    <option>Other</option>
+  </select>
+  <button class="secondary" onclick="exportCSV()">Export CSV</button>
 
-        <div class="chart">
-            <div class="bar" style="height:45%"></div>
-            <div class="bar" style="height:70%"></div>
-            <div class="bar" style="height:55%"></div>
-            <div class="bar" style="height:85%"></div>
-            <div class="bar" style="height:65%"></div>
-            <div class="bar" style="height:95%"></div>
-        </div>
-
-        <div class="months">
-            <span>Jul</span><span>Aug</span>
-            <span>Sep</span><span>Oct</span>
-            <span>Nov</span><span>Dec</span>
-        </div>
-    </div>
-
-    <div class="panel" id="assistant">
-        <h2>✧ AI Assistant</h2>
-
-        <div class="ai-box">
-            <b>StockWise Assistant</b>
-            <p>Ask me about your inventory, product quantities and restocking needs.</p>
-        </div>
-
-        <input id="question"
-        placeholder="Ask a question..."
-        style="width:100%">
-
-        <button onclick="askAI()">Ask Assistant</button>
-
-        <p id="answer" style="margin-top:15px"></p>
-    </div>
-
+  <div style="overflow-x:auto">
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>SKU</th>
+        <th>Category</th>
+        <th>Quantity</th>
+        <th>Price</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="products"></tbody>
+  </table>
+  </div>
+</div>
 </section>
 
-<section class="panel" id="inventory" style="margin-top:20px">
+<!-- STOCK ALERTS -->
+<section class="view" id="alertsPage">
+<header>
+  <div>
+    <h1>Stock Alerts</h1>
+    <p class="subtitle">Products requiring restocking</p>
+  </div>
+</header>
+<div class="panel">
+  <h2>Products to Reorder</h2>
+  <div id="alertList"></div>
+</div>
+</section>
 
-    <h2>Product Inventory</h2>
+<!-- REPORTS -->
+<section class="view" id="reports">
+<header>
+  <div>
+    <h1>Inventory Reports</h1>
+    <p class="subtitle">Inventory performance and stock value</p>
+  </div>
+  <button class="primary" onclick="exportCSV()">Download CSV</button>
+</header>
+<div class="stats">
+  <div class="card"><p>Products</p><h2 id="rProducts">0</h2></div>
+  <div class="card"><p>Total Units</p><h2 id="rUnits">0</h2></div>
+  <div class="card"><p>Stock Value</p><h2 id="rValue">€0</h2></div>
+  <div class="card"><p>Reorder Items</p><h2 id="rAlerts">0</h2></div>
+</div>
+<div class="panel" style="margin-top:20px">
+  <h2>Inventory Summary</h2>
+  <p class="subtitle">Download your product records as a CSV spreadsheet.</p>
+  <br>
+  <button class="primary" onclick="exportCSV()">Export Inventory Report</button>
+</div>
+</section>
 
-    <input id="search" placeholder="Search products..." oninput="render()">
+<!-- AI ASSISTANT -->
+<section class="view" id="assistant">
+<header>
+  <div>
+    <h1>AI Inventory Assistant</h1>
+    <p class="subtitle">Ask questions about your inventory</p>
+  </div>
+</header>
+<div class="panel">
+  <div class="ai-box">
+    <b>StockWise AI</b>
+    <p>This prototype can answer basic questions using your saved product data.</p>
+  </div>
+  <div id="chat" style="padding:15px 0;line-height:1.7">
+    StockWise: Hello! How can I help with your inventory?
+  </div>
+  <input id="question" placeholder="Ask a question..." style="width:75%">
+  <button class="primary" onclick="askAI()">Send</button>
+</div>
+</section>
 
-    <select id="filter" onchange="render()">
-        <option value="">All Categories</option>
-        <option>Electronics</option>
-        <option>Accessories</option>
-        <option>Home</option>
-        <option>Other</option>
-    </select>
-
-    <button onclick="exportCSV()">↓ Export CSV</button>
-
-    <div style="overflow-x:auto;margin-top:15px">
-    <table>
-        <thead>
-            <tr>
-                <th>Product</th>
-                <th>SKU</th>
-                <th>Category</th>
-                <th>Quantity</th>
-                <th>Price</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-
-        <tbody id="products"></tbody>
-    </table>
+<!-- WORKFLOW -->
+<section class="view" id="workflow">
+<header>
+  <div>
+    <h1>AI Inventory Workflow</h1>
+    <p class="subtitle">How the proposed intelligent system works</p>
+  </div>
+</header>
+<div class="panel">
+  <h2>System Process Diagram</h2>
+  <div class="workflow">
+    <div class="step">
+      <h3>01. Inventory Data</h3>
+      <p>Collect product information</p>
     </div>
-
-</section>
-
-<section class="panel" id="alerts" style="margin-top:20px">
-    <h2>⚑ Stock Alerts</h2>
-    <div id="alertList"></div>
-</section>
-
-<section class="panel" id="workflow" style="margin-top:20px">
-
-    <h2>AI Inventory Management Workflow</h2>
-
-    <div class="workflow">
-
-        <div class="step">
-            <h3>01. Inventory Data</h3>
-            <p>Collect product information</p>
-        </div>
-
-        <div class="arrow">→</div>
-
-        <div class="step">
-            <h3>02. Monitoring Agent</h3>
-            <p>Check stock levels</p>
-        </div>
-
-        <div class="arrow">→</div>
-
-        <div class="step">
-            <h3>03. AI Analysis</h3>
-            <p>Identify inventory risks</p>
-        </div>
-
-        <div class="arrow">→</div>
-
-        <div class="step">
-            <h3>04. Restocking</h3>
-            <p>Suggest new orders</p>
-        </div>
-
+    <div class="arrow">→</div>
+    <div class="step">
+      <h3>02. Monitoring Agent</h3>
+      <p>Check stock levels</p>
     </div>
+    <div class="arrow">→</div>
+    <div class="step">
+      <h3>03. AI Analysis</h3>
+      <p>Identify inventory risks</p>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step">
+      <h3>04. Restocking</h3>
+      <p>Suggest new orders</p>
+    </div>
+  </div>
+</div>
 </section>
 
-<footer>
-    © 2026 StockWise AI | Inventory Management Assistant
-</footer>
-
+<footer>© 2026 StockWise AI | Inventory Management Assistant</footer>
 </main>
 
+<!-- ADD / EDIT PRODUCT MODAL -->
 <div class="modal" id="modal">
-    <div class="modal-content">
-        <h2 id="modalTitle">Add Product</h2>
-
-        <form id="productForm">
-            <input id="name" placeholder="Product Name" required>
-            <input id="sku" placeholder="Product SKU" required>
-
-            <select id="category">
-                <option>Electronics</option>
-                <option>Accessories</option>
-                <option>Home</option>
-                <option>Other</option>
-            </select>
-
-            <input id="quantity" type="number" min="0"
-            placeholder="Quantity" required>
-
-            <input id="price" type="number" min="0" step="0.01"
-            placeholder="Unit Price (€)" required>
-
-            <input id="reorder" type="number" min="0"
-            placeholder="Reorder Level" value="10" required>
-
-            <button type="submit">Save Product</button>
-            <button type="button" onclick="closeModal()">Cancel</button>
-        </form>
-    </div>
+<div class="modal-content">
+<h2 id="modalTitle">Add Product</h2>
+<form id="productForm">
+  <input id="name" placeholder="Product Name" required>
+  <input id="sku" placeholder="Product SKU" required>
+  <select id="category">
+    <option>Electronics</option>
+    <option>Accessories</option>
+    <option>Home</option>
+    <option>Other</option>
+  </select>
+  <input id="quantity" type="number" min="0" placeholder="Quantity" required>
+  <input id="price" type="number" min="0" step="0.01" placeholder="Price (€)" required>
+  <input id="reorder" type="number" min="0" value="10" placeholder="Reorder Level" required>
+  <button class="primary" type="submit">Save Product</button>
+  <button type="button" class="secondary" onclick="closeModal()">Cancel</button>
+</form>
+</div>
 </div>
 
 <script>
-
-let products = JSON.parse(localStorage.getItem("stockwise")) || [
-    {id:1,name:"Wireless Headphones",sku:"EL-2048",category:"Electronics",quantity:8,price:49.99,reorder:10},
-    {id:2,name:"USB-C Charging Hub",sku:"AC-1092",category:"Accessories",quantity:12,price:24.50,reorder:15},
-    {id:3,name:"Smart Desk Lamp",sku:"HM-3301",category:"Home",quantity:15,price:32,reorder:10},
-    {id:4,name:"Bluetooth Speaker",sku:"EL-2055",category:"Electronics",quantity:45,price:39.99,reorder:12}
+let products = JSON.parse(localStorage.getItem("stockwiseProducts")) || [
+ {id:1,name:"Wireless Headphones",sku:"EL-2048",category:"Electronics",quantity:8,price:49.99,reorder:10},
+ {id:2,name:"USB-C Charging Hub",sku:"AC-1092",category:"Accessories",quantity:12,price:24.50,reorder:15},
+ {id:3,name:"Smart Desk Lamp",sku:"HM-3301",category:"Home",quantity:15,price:32,reorder:10},
+ {id:4,name:"Bluetooth Speaker",sku:"EL-2055",category:"Electronics",quantity:45,price:39.99,reorder:12}
 ];
 
 let editingId = null;
 
-function save() {
-    localStorage.setItem("stockwise",JSON.stringify(products));
-    render();
+function showPage(id,button) {
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+
+  const page = id === "alerts" ? "alertsPage" : id;
+  document.getElementById(page).classList.add("active");
+
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  if(button) button.classList.add("active");
+
+  render();
+  window.scrollTo(0,0);
 }
 
-function getStatus(p) {
-    if(p.quantity === 0 || p.quantity <= p.reorder / 2)
-        return "Critical";
+document.querySelectorAll(".nav button").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const id=button.getAttribute("onclick").match(/'([^']+)'/)[1];
+    showPage(id,button);
+  });
+});
 
-    if(p.quantity <= p.reorder)
-        return "Low Stock";
-
-    return "Healthy";
+function status(p) {
+  if(p.quantity===0 || p.quantity<=p.reorder/2) return "Critical";
+  if(p.quantity<=p.reorder) return "Low Stock";
+  return "Healthy";
 }
 
 function render() {
+  const totalUnits=products.reduce((s,p)=>s+p.quantity,0);
+  const totalValue=products.reduce((s,p)=>s+p.quantity*p.price,0);
+  const alerts=products.filter(p=>p.quantity<=p.reorder);
 
-    const total = products.reduce((s,p)=>s+p.quantity,0);
+  document.getElementById("total").textContent=products.length;
+  document.getElementById("units").textContent=totalUnits;
+  document.getElementById("value").textContent="€"+totalValue.toFixed(2);
+  document.getElementById("alerts").textContent=alerts.length;
 
-    const value = products.reduce(
-        (s,p)=>s+p.quantity*p.price,0
-    );
+  document.getElementById("rProducts").textContent=products.length;
+  document.getElementById("rUnits").textContent=totalUnits;
+  document.getElementById("rValue").textContent="€"+totalValue.toFixed(2);
+  document.getElementById("rAlerts").textContent=alerts.length;
 
-    const alerts = products.filter(
-        p=>p.quantity<=p.reorder
-    );
+  document.getElementById("insight").textContent=
+    alerts.length+" products need stock attention.";
 
-    document.getElementById("totalProducts").textContent=products.length;
-    document.getElementById("totalUnits").textContent=total;
-    document.getElementById("stockValue").textContent="€"+value.toFixed(2);
-    document.getElementById("alertCount").textContent=alerts.length;
+  const search=document.getElementById("search").value.toLowerCase();
+  const category=document.getElementById("categoryFilter").value;
 
-    const search = document.getElementById("search").value.toLowerCase();
-    const category = document.getElementById("filter").value;
+  const filtered=products.filter(p=>
+    (p.name.toLowerCase().includes(search) ||
+     p.sku.toLowerCase().includes(search)) &&
+    (!category || p.category===category)
+  );
 
-    const filtered = products.filter(p=>
-        (p.name.toLowerCase().includes(search) ||
-         p.sku.toLowerCase().includes(search)) &&
-        (!category || p.category===category)
-    );
+  document.getElementById("products").innerHTML=filtered.map(p=>`
+    <tr>
+      <td>${escapeHTML(p.name)}</td>
+      <td>${escapeHTML(p.sku)}</td>
+      <td>${escapeHTML(p.category)}</td>
+      <td>${p.quantity}</td>
+      <td>€${p.price.toFixed(2)}</td>
+      <td class="${status(p)==="Healthy"?"good":status(p)==="Low Stock"?"low":"critical"}">
+        ${status(p)}
+      </td>
+      <td class="actions">
+        <button onclick="adjust(${p.id},1)">+</button>
+        <button onclick="adjust(${p.id},-1)">−</button>
+        <button onclick="editProduct(${p.id})">Edit</button>
+        <button onclick="deleteProduct(${p.id})">Delete</button>
+      </td>
+    </tr>
+  `).join("");
 
-    document.getElementById("products").innerHTML=filtered.map(p=>`
-        <tr>
-            <td>${escapeHTML(p.name)}</td>
-            <td>${escapeHTML(p.sku)}</td>
-            <td>${escapeHTML(p.category)}</td>
-            <td>${p.quantity}</td>
-            <td>€${p.price.toFixed(2)}</td>
-            <td class="status ${getStatus(p)==="Healthy"?"good":getStatus(p)==="Low Stock"?"low":"critical"}">
-                ${getStatus(p)}
-            </td>
-            <td class="actions">
-                <button onclick="adjust(${p.id},1)">+</button>
-                <button onclick="adjust(${p.id},-1)">−</button>
-                <button onclick="editProduct(${p.id})">Edit</button>
-                <button onclick="deleteProduct(${p.id})">Delete</button>
-            </td>
-        </tr>
-    `).join("");
-
-    document.getElementById("alertList").innerHTML=alerts.length
+  document.getElementById("alertList").innerHTML=alerts.length
     ? alerts.map(p=>`
-        <p style="padding:10px;border-bottom:1px solid #eee">
-            ⚠️ <b>${escapeHTML(p.name)}</b> -
-            ${p.quantity} units remaining.
-            Reorder level: ${p.reorder}
-        </p>
+      <div class="alert-item">
+        <b>${escapeHTML(p.name)}</b> — ${p.quantity} units remaining.
+        Reorder level: ${p.reorder}
+      </div>
     `).join("")
-    : "<p>All products have sufficient stock.</p>";
+    : "No products currently need restocking.";
 }
 
 function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g,c=>({
-        "&":"&amp;","<":"&lt;",">":"&gt;",
-        '"':"&quot;","'":"&#39;"
-    }[c]));
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
 }
 
 function openModal(p=null) {
-    editingId=p?p.id:null;
-
-    document.getElementById("modalTitle").textContent=
-        p?"Edit Product":"Add Product";
-
-    document.getElementById("name").value=p?p.name:"";
-    document.getElementById("sku").value=p?p.sku:"";
-    document.getElementById("category").value=p?p.category:"Electronics";
-    document.getElementById("quantity").value=p?p.quantity:"";
-    document.getElementById("price").value=p?p.price:"";
-    document.getElementById("reorder").value=p?p.reorder:10;
-
-    document.getElementById("modal").style.display="flex";
+  editingId=p?p.id:null;
+  document.getElementById("modalTitle").textContent=p?"Edit Product":"Add Product";
+  document.getElementById("name").value=p?p.name:"";
+  document.getElementById("sku").value=p?p.sku:"";
+  document.getElementById("category").value=p?p.category:"Electronics";
+  document.getElementById("quantity").value=p?p.quantity:"";
+  document.getElementById("price").value=p?p.price:"";
+  document.getElementById("reorder").value=p?p.reorder:10;
+  document.getElementById("modal").style.display="flex";
 }
 
 function closeModal() {
-    document.getElementById("modal").style.display="none";
+  document.getElementById("modal").style.display="none";
 }
 
 document.getElementById("productForm").onsubmit=function(e) {
-    e.preventDefault();
+  e.preventDefault();
 
-    const p={
-        id:editingId||Date.now(),
-        name:document.getElementById("name").value.trim(),
-        sku:document.getElementById("sku").value.trim(),
-        category:document.getElementById("category").value,
-        quantity:Number(document.getElementById("quantity").value),
-        price:Number(document.getElementById("price").value),
-        reorder:Number(document.getElementById("reorder").value)
-    };
+  const p={
+    id:editingId||Date.now(),
+    name:document.getElementById("name").value.trim(),
+    sku:document.getElementById("sku").value.trim(),
+    category:document.getElementById("category").value,
+    quantity:Number(document.getElementById("quantity").value),
+    price:Number(document.getElementById("price").value),
+    reorder:Number(document.getElementById("reorder").value)
+  };
 
-    if(products.some(x=>x.sku.toLowerCase()===p.sku.toLowerCase()&&x.id!==editingId)) {
-        alert("This SKU already exists.");
-        return;
-    }
+  if(products.some(x=>x.sku.toLowerCase()===p.sku.toLowerCase() && x.id!==editingId)) {
+    alert("This SKU already exists.");
+    return;
+  }
 
-    if(editingId) {
-        products=products.map(x=>x.id===editingId?p:x);
-    } else {
-        products.push(p);
-    }
+  products=editingId
+    ? products.map(x=>x.id===editingId?p:x)
+    : [...products,p];
 
-    save();
-    closeModal();
+  save();
+  closeModal();
 };
 
 function editProduct(id) {
-    const p=products.find(x=>x.id===id);
-    if(p) openModal(p);
+  const p=products.find(x=>x.id===id);
+  if(p) openModal(p);
 }
 
 function deleteProduct(id) {
-    const p=products.find(x=>x.id===id);
-
-    if(p&&confirm("Delete "+p.name+"?")) {
-        products=products.filter(x=>x.id!==id);
-        save();
-    }
+  const p=products.find(x=>x.id===id);
+  if(p && confirm("Delete "+p.name+"?")) {
+    products=products.filter(x=>x.id!==id);
+    save();
+  }
 }
 
 function adjust(id,amount) {
-    const p=products.find(x=>x.id===id);
+  const p=products.find(x=>x.id===id);
+  if(!p) return;
+  if(p.quantity+amount<0) {
+    alert("Quantity cannot be negative.");
+    return;
+  }
+  p.quantity+=amount;
+  save();
+}
 
-    if(p) {
-        if(p.quantity+amount<0) {
-            alert("Quantity cannot be negative.");
-            return;
-        }
-
-        p.quantity+=amount;
-        save();
-    }
+function save() {
+  localStorage.setItem("stockwiseProducts",JSON.stringify(products));
+  render();
 }
 
 function askAI() {
-    const question=document.getElementById("question").value.toLowerCase();
-    let answer="Try asking about stock, products or inventory value.";
+  const q=document.getElementById("question").value.trim().toLowerCase();
+  if(!q) return;
 
-    if(!question.trim()) {
-        alert("Enter a question first.");
-        return;
-    }
+  let answer="Try asking about stock, product quantity or inventory value.";
 
-    if(question.includes("restock")||question.includes("low")||question.includes("stock")) {
-        const low=products.filter(p=>p.quantity<=p.reorder);
+  if(q.includes("stock") || q.includes("restock") || q.includes("low")) {
+    const low=products.filter(p=>p.quantity<=p.reorder);
+    answer=low.length
+      ? low.map(p=>p.name+" ("+p.quantity+" units)").join(", ")
+      : "All products have sufficient stock.";
+  } else if(q.includes("value") || q.includes("worth")) {
+    const value=products.reduce((s,p)=>s+p.quantity*p.price,0);
+    answer="Your inventory value is €"+value.toFixed(2);
+  } else if(q.includes("product") || q.includes("how many")) {
+    answer="You have "+products.length+" products.";
+  }
 
-        answer=low.length
-        ? "Products needing attention: "+low.map(p=>p.name+" ("+p.quantity+" units)").join(", ")
-        : "All products are above their reorder levels.";
-    }
-    else if(question.includes("value")||question.includes("worth")) {
-        const value=products.reduce((s,p)=>s+p.quantity*p.price,0);
-        answer="Your total inventory value is €"+value.toFixed(2);
-    }
-    else if(question.includes("how many")||question.includes("products")) {
-        answer="You have "+products.length+" products in your inventory.";
-    }
-
-    document.getElementById("answer").textContent=answer;
+  const chat=document.getElementById("chat");
+  chat.innerHTML+="<p><b>You:</b> "+escapeHTML(q)+"</p>";
+  chat.innerHTML+="<p><b>StockWise:</b> "+escapeHTML(answer)+"</p>";
+  document.getElementById("question").value="";
 }
 
 function exportCSV() {
-    const rows=[
-        ["Product","SKU","Category","Quantity","Price","Reorder Level"],
-        ...products.map(p=>[
-            p.name,p.sku,p.category,p.quantity,p.price,p.reorder
-        ])
-    ];
+  const rows=[
+    ["Product","SKU","Category","Quantity","Price","Reorder Level"],
+    ...products.map(p=>[
+      p.name,p.sku,p.category,p.quantity,p.price,p.reorder
+    ])
+  ];
 
-    const csv=rows.map(r=>r.map(v=>
-        '"'+String(v).replace(/"/g,'""')+'"'
-    ).join(",")).join("\n");
+  const csv=rows.map(r=>r.map(v=>
+    '"'+String(v).replace(/"/g,'""')+'"'
+  ).join(",")).join("\n");
 
-    const blob=new Blob([csv],{type:"text/csv"});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");
+  const url=URL.createObjectURL(
+    new Blob([csv],{type:"text/csv"})
+  );
 
-    a.href=url;
-    a.download="inventory-report.csv";
-    a.click();
-
-    URL.revokeObjectURL(url);
-}
-
-function toggleTheme() {
-    document.body.classList.toggle("dark");
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="stockwise-inventory.csv";
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 render();
-
 </script>
-
 </body>
 </html>
-

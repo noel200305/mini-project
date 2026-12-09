@@ -416,6 +416,154 @@ body.dark .workflow-empty {
   }
 }
 
+/* MARKET INSIGHTS */
+
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.market-card {
+  background: #f5f2ff;
+  padding: 18px;
+  border-radius: 10px;
+}
+
+.market-card span {
+  color: #777;
+  font-size: 13px;
+}
+
+.market-card h2 {
+  color: var(--purple);
+  font-size: 27px;
+  margin: 12px 0;
+}
+
+.market-card p,
+.market-product p {
+  color: #777;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.market-products {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.market-product {
+  display: flex;
+  gap: 15px;
+  padding: 18px;
+  background: #faf9ff;
+  border: 1px solid #eae5ff;
+  border-radius: 10px;
+}
+
+.market-emoji {
+  font-size: 30px;
+}
+
+.market-product h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.market-badge {
+  display: inline-block;
+  background: #eeeaff;
+  color: #705cce;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 10px;
+}
+
+.growth-item {
+  margin: 22px 0;
+}
+
+.growth-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  margin-bottom: 9px;
+}
+
+.growth-heading b {
+  color: var(--purple);
+}
+
+.growth-track {
+  height: 10px;
+  background: #eeeaf8;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.growth-track div {
+  height: 100%;
+  background: var(--purple);
+  border-radius: 10px;
+}
+
+.market-note {
+  color: #888;
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 15px;
+}
+
+.purchase-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.purchase-form input {
+  width: 100%;
+  margin: 0;
+}
+
+.purchase-form button {
+  grid-column: 1 / -1;
+}
+
+#marketEvaluation {
+  margin-top: 18px;
+}
+
+body.dark .market-card,
+body.dark .market-product {
+  background: #292841;
+  border-color: #49416e;
+}
+
+body.dark .market-product h3 {
+  color: white;
+}
+
+@media(max-width:950px) {
+  .market-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media(max-width:600px) {
+  .market-grid,
+  .market-products,
+  .purchase-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 </style>
 </head>
 

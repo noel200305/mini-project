@@ -914,6 +914,330 @@ function save() {
   render();
 }
 
+// INTERACTIVE STOCKWISE AI WORKFLOW
+
+let workflowRecommendations = JSON.parse(
+  localStorage.getItem("stockwiseRecommendations") || "[]"
+);
+
+let workflowHasRun = false;
+
+// Run inventory analysis
+function runWorkflow() {
+  const validProducts = products.filter(p =>
+    Number.isFinite(p.quantity) &&
+    Number.isFinite(p.reorder) &&
+    Number.isFinite(p.price)
+  );
+
+  const healthy = validProducts.filter(
+    p => p.quantity > p.reorder
+  );
+
+  const low = validProducts.filter(
+    p => p.quantity > 0 &&
+         p.quantity <= p.reorder &&
+         p.quantity > p.reorder / 2
+  );
+
+  const critical = validProducts.filter(
+    p => p.quantity > 0 &&
+         p.quantity <= p.reorder / 2
+  );
+
+  const out = validProducts.filter(
+    p => p.quantity === 0
+  );
+
+  document.getElementById("wfTotal").textContent =
+    validProducts.length;
+
+  document.getElementById("wfHealthy").textContent =
+    healthy.length;
+
+  document.getElementById("wfLow").textContent =
+    low.length + critical.length;
+
+  document.getElementById("wfOut").textContent =
+    out.length;
+
+  document.getElementById("workflowStatus").textContent =
+    "Analysis completed successfully. " +
+    validProducts.length +
+    " products checked.";
+
+  workflowHasRun = true;
+
+  let html = "";
+
+  if (validProducts.length === 0) {
+    html = '<div class="workflow-empty">No inventory products found.</div>';
+  } else {
+    html = `
+      <div class="workflow-table-wrap">
+      <table class="workflow-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Reorder Level</th>
+            <th>Stock Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${validProducts.map(p => {
+            let stockStatus;
+            if (p.quantity === 0) {
+              stockStatus = "Out of Stock";
+            } else if (p.quantity <= p.reorder / 2) {
+              stockStatus = "Critical";
+            } else if (p.quantity <= p.reorder) {
+              stockStatus = "Low Stock";
+            } else {
+              stockStatus = "Healthy";
+            }
+
+            return `
+              <tr>
+                <td>${escapeHTML(p.name)}</td>
+                <td>${p.quantity}</td>
+                <td>${p.reorder}</td>
+                <td>${stockStatus}</td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+      </div>
+    `;
+  }
+
+  document.getElementById("workflowResults").innerHTML = html;
+
+  renderWorkflowNotifications();
+}
+
+// Generate a restocking plan
+function generateRestockPlan() {
+  if (!workflowHasRun) {
+    runWorkflow();
+  }
+
+  workflowRecommendations = products
+    .filter(p => p.quantity <= p.reorder)
+    .map(p => ({
+      id: p.id,
+      name: p.name,
+      currentQuantity: p.quantity,
+      reorderLevel: p.reorder,
+      suggestedQuantity: Math.max(
+        0,
+        (p.reorder * 2) - p.quantity
+      ),
+      status: "Pending"
+    }));
+
+  saveWorkflowRecommendations();
+  renderRestockPlan();
+
+  document.getElementById("workflowStatus").textContent =
+    "Restocking plan generated. Review the recommendations below.";
+}
+
+// Display restocking recommendations
+function renderRestockPlan() {
+  const container = document.getElementById("restockResults");
+
+  if (!workflowRecommendations.length) {
+    container.innerHTML =
+      '<div class="workflow-empty">No products currently require restocking.</div>';
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="workflow-table-wrap">
+    <table class="workflow-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Current Stock</th>
+          <th>Suggested Order</th>
+          <th>Decision</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${workflowRecommendations.map((r, index) => `
+          <tr>
+            <td>${escapeHTML(r.name)}</td>
+            <td>${r.currentQuantity}</td>
+            <td>${r.suggestedQuantity} units</td>
+            <td>${r.status}</td>
+            <td>
+              ${
+                r.status === "Pending"
+                ? `
+                  <button class="workflow-action approve-btn"
+                    onclick="updateRecommendation(${index}, 'Approved')">
+                    Approve
+                  </button>
+                  <button class="workflow-action reject-btn"
+                    onclick="updateRecommendation(${index}, 'Rejected')">
+                    Reject
+                  </button>
+                `
+                : r.status === "Approved"
+                ? `
+                  <button class="workflow-action approve-btn"
+                    onclick="receiveStock(${index})">
+                    Mark Received
+                  </button>
+                `
+                : "—"
+              }
+            </td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+    </div>
+    <p class="subtitle">
+      Suggested quantities are planning estimates based on a target
+      of twice the reorder level. Review them before ordering.
+    </p>
+  `;
+}
+
+// Approve or reject a recommendation
+function updateRecommendation(index, decision) {
+  const recommendation = workflowRecommendations[index];
+
+  if (!recommendation || recommendation.status !== "Pending") {
+    return;
+  }
+
+  recommendation.status = decision;
+
+  saveWorkflowRecommendations();
+  renderRestockPlan();
+  renderWorkflowNotifications();
+
+  document.getElementById("workflowStatus").textContent =
+    "Recommendation for " + recommendation.name +
+    " has been " + decision.toLowerCase() + ".";
+}
+
+// Mark received stock and update inventory
+function receiveStock(index) {
+  const recommendation = workflowRecommendations[index];
+
+  if (!recommendation || recommendation.status !== "Approved") {
+    return;
+  }
+
+  const product = products.find(
+    p => p.id === recommendation.id
+  );
+
+  if (!product) {
+    alert("Product could not be found in inventory.");
+    return;
+  }
+
+  const confirmed = confirm(
+    "Confirm receipt of " +
+    recommendation.suggestedQuantity +
+    " units of " + product.name + "?"
+  );
+
+  if (!confirmed) return;
+
+  product.quantity += recommendation.suggestedQuantity;
+  recommendation.status = "Received";
+
+  save();
+  saveWorkflowRecommendations();
+
+  renderRestockPlan();
+  runWorkflow();
+
+  document.getElementById("workflowStatus").textContent =
+    "Inventory updated. " + product.name +
+    " now has " + product.quantity + " units.";
+}
+
+// Save recommendations
+function saveWorkflowRecommendations() {
+  localStorage.setItem(
+    "stockwiseRecommendations",
+    JSON.stringify(workflowRecommendations)
+  );
+}
+
+// Generate notifications
+function renderWorkflowNotifications() {
+  const container =
+    document.getElementById("workflowNotifications");
+
+  const alerts = products.filter(
+    p => p.quantity <= p.reorder
+  );
+
+  const out = products.filter(
+    p => p.quantity === 0
+  );
+
+  let notifications = [];
+
+  out.forEach(p => {
+    notifications.push(
+      "Out of stock: " + p.name
+    );
+  });
+
+  alerts.filter(p => p.quantity > 0).forEach(p => {
+    notifications.push(
+      "Restocking required: " + p.name +
+      " has " + p.quantity + " units remaining."
+    );
+  });
+
+  const pending = workflowRecommendations.filter(
+    r => r.status === "Pending"
+  );
+
+  if (pending.length) {
+    notifications.push(
+      pending.length + " restocking recommendations are awaiting approval."
+    );
+  }
+
+  container.innerHTML = notifications.length
+    ? notifications.map(message => `
+        <div class="workflow-alert">
+          ⚠️ ${escapeHTML(message)}
+        </div>
+      `).join("")
+    : '<div class="workflow-alert workflow-success">✓ No inventory alerts. All products have sufficient stock.</div>';
+}
+
+// View notifications
+function showWorkflowNotifications() {
+  renderWorkflowNotifications();
+
+  document.getElementById("workflowNotifications")
+    .scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+}
+
+// Restore workflow data when page loads
+document.addEventListener("DOMContentLoaded", function() {
+  renderRestockPlan();
+  renderWorkflowNotifications();
+});
+
 
 function askAI() {
   const input = document.getElementById("question");

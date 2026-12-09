@@ -250,7 +250,172 @@ body.dark input {
   .step { min-width: 40%; }
   .arrow { display: none; }
   header { flex-wrap: wrap; }
+} 
+
+/* INTERACTIVE WORKFLOW */
+
+.workflow-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
 }
+
+.workflow-status {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #f0edff;
+  color: #5946bb;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.workflow-summary {
+  margin: 20px 0;
+}
+
+.workflow-process {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.workflow-stage {
+  padding: 18px;
+  border-radius: 10px;
+  background: #f7f5ff;
+  border: 1px solid #e8e2ff;
+  border-top: 4px solid var(--purple);
+}
+
+.workflow-stage span {
+  color: var(--purple);
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.workflow-stage h3 {
+  font-size: 14px;
+  margin: 12px 0 7px;
+  color: #302b50;
+}
+
+.workflow-stage p {
+  font-size: 12px;
+  color: #777;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.workflow-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.workflow-table th,
+.workflow-table td {
+  padding: 12px 8px;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+  font-size: 12px;
+}
+
+.workflow-table th {
+  color: #888;
+}
+
+.workflow-action {
+  border: none;
+  border-radius: 5px;
+  padding: 7px 10px;
+  margin: 3px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.approve-btn {
+  background: #e5f7ed;
+  color: #21865b;
+}
+
+.reject-btn {
+  background: #fff0f0;
+  color: #d34e5b;
+}
+
+.workflow-alert {
+  padding: 13px;
+  margin: 9px 0;
+  border-radius: 8px;
+  background: #fff4e8;
+  color: #93601d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.workflow-success {
+  background: #e9f8ef;
+  color: #26865b;
+}
+
+.workflow-empty {
+  padding: 15px;
+  background: #f5f5fa;
+  border-radius: 8px;
+  color: #777;
+  font-size: 13px;
+}
+
+body.dark .workflow-stage {
+  background: #292841;
+  border-color: #49416e;
+}
+
+body.dark .workflow-stage h3 {
+  color: white;
+}
+
+body.dark .workflow-stage p {
+  color: #bbb;
+}
+
+body.dark .workflow-status {
+  background: #393451;
+  color: #d2caff;
+}
+
+body.dark .workflow-empty {
+  background: #292841;
+  color: #bbb;
+}
+
+@media(max-width:950px) {
+  .workflow-process {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media(max-width:600px) {
+  .workflow-process {
+    grid-template-columns: 1fr;
+  }
+
+  .workflow-controls button {
+    width: 100%;
+  }
+
+  .workflow-table {
+    min-width: 650px;
+  }
+
+  .workflow-table-wrap {
+    overflow-x: auto;
+  }
+}
+
 </style>
 </head>
 

@@ -429,42 +429,134 @@ body.dark input {
 </div>
 </section>
 
-<!-- WORKFLOW -->
+<!-- INTERACTIVE AI WORKFLOW -->
 <section class="view" id="workflow">
-<header>
-  <div>
-    <h1>AI Inventory Workflow</h1>
-    <p class="subtitle">How the proposed intelligent system works</p>
+
+  <header>
+    <div>
+      <h1>AI Inventory Workflow</h1>
+      <p class="subtitle">Interactive inventory analysis and restocking management</p>
+    </div>
+  </header>
+
+  <div class="panel">
+    <h2>StockWise AI Control Center</h2>
+    <p class="subtitle">
+      Run an inventory analysis to identify shortages and generate
+      restocking recommendations.
+    </p>
+
+    <div class="workflow-controls">
+      <button class="primary" onclick="runWorkflow()">
+        ▶ Run AI Workflow
+      </button>
+
+      <button class="secondary" onclick="generateRestockPlan()">
+        Generate Restocking Plan
+      </button>
+
+      <button class="secondary" onclick="showWorkflowNotifications()">
+        View Notifications
+      </button>
+    </div>
+
+    <div id="workflowStatus" class="workflow-status">
+      Workflow is ready. Click Run AI Workflow to begin.
+    </div>
   </div>
-</header>
-<div class="panel">
-  <h2>System Process Diagram</h2>
-  <div class="workflow">
-    <div class="step">
-      <h3>01. Inventory Data</h3>
-      <p>Collect product information</p>
+
+  <div class="stats workflow-summary">
+    <div class="card">
+      <p>Total Products</p>
+      <h2 id="wfTotal">0</h2>
     </div>
-    <div class="arrow">→</div>
-    <div class="step">
-      <h3>02. Monitoring Agent</h3>
-      <p>Check stock levels</p>
+    <div class="card">
+      <p>Healthy Products</p>
+      <h2 id="wfHealthy">0</h2>
     </div>
-    <div class="arrow">→</div>
-    <div class="step">
-      <h3>03. AI Analysis</h3>
-      <p>Identify inventory risks</p>
+    <div class="card">
+      <p>Low / Critical Stock</p>
+      <h2 id="wfLow">0</h2>
     </div>
-    <div class="arrow">→</div>
-    <div class="step">
-      <h3>04. Restocking</h3>
-      <p>Suggest new orders</p>
+    <div class="card">
+      <p>Out of Stock</p>
+      <h2 id="wfOut">0</h2>
     </div>
   </div>
-</div>
+
+  <div class="panel">
+    <h2>Workflow Process</h2>
+
+    <div class="workflow-process">
+      <div class="workflow-stage">
+        <span>01</span>
+        <h3>Data Collection</h3>
+        <p>Read saved product information.</p>
+      </div>
+      <div class="workflow-stage">
+        <span>02</span>
+        <h3>Data Validation</h3>
+        <p>Check product records and quantities.</p>
+      </div>
+      <div class="workflow-stage">
+        <span>03</span>
+        <h3>Stock Monitoring</h3>
+        <p>Compare quantity with reorder levels.</p>
+      </div>
+      <div class="workflow-stage">
+        <span>04</span>
+        <h3>AI Analysis</h3>
+        <p>Identify inventory risks.</p>
+      </div>
+      <div class="workflow-stage">
+        <span>05</span>
+        <h3>Recommendations</h3>
+        <p>Calculate suggested stock quantities.</p>
+      </div>
+      <div class="workflow-stage">
+        <span>06</span>
+        <h3>Manager Review</h3>
+        <p>Approve or reject recommendations.</p>
+      </div>
+      <div class="workflow-stage">
+        <span>07</span>
+        <h3>Inventory Update</h3>
+        <p>Update stock after receiving goods.</p>
+      </div>
+      <div class="workflow-stage">
+        <span>08</span>
+        <h3>Reports & Alerts</h3>
+        <p>Display results and notifications.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Inventory Analysis Results</h2>
+    <div id="workflowResults">
+      <p class="subtitle">Run the workflow to see your inventory analysis.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Restocking Recommendations</h2>
+    <p class="subtitle">
+      Review the suggested quantities and approve or reject each recommendation.
+    </p>
+    <div id="restockResults">
+      <p class="subtitle">No restocking plan generated yet.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>System Notifications</h2>
+    <div id="workflowNotifications">
+      <p class="subtitle">Notifications will appear here after analysis.</p>
+    </div>
+  </div>
+
 </section>
 
-<footer>© 2026 StockWise AI | Inventory Management Assistant</footer>
-</main>
 
 <!-- ADD / EDIT PRODUCT MODAL -->
 <div class="modal" id="modal">

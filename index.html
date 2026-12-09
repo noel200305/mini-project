@@ -1431,6 +1431,53 @@ function exportCSV() {
   URL.revokeObjectURL(url);
 }
 
+function generateRestockPlan() {
+  const container = document.getElementById("restockResults");
+
+  if (!container) {
+    alert("Restocking results section was not found.");
+    return;
+  }
+
+  const reorderProducts = products.filter(
+    p => Number(p.quantity) <= Number(p.reorder)
+  );
+
+  if (reorderProducts.length === 0) {
+    container.innerHTML =
+      '<div class="workflow-empty">All products have sufficient stock. No restocking is required.</div>';
+
+    document.getElementById("workflowStatus").textContent =
+      "Restocking analysis completed. No products need reordering.";
+
+    return;
+  }
+
+  workflowRecommendations = reorderProducts.map(p => ({
+    id: p.id,
+    name: p.name,
+    currentQuantity: Number(p.quantity),
+    reorderLevel: Number(p.reorder),
+    suggestedQuantity: Math.max(
+      0,
+      (Number(p.reorder) * 2) - Number(p.quantity)
+    ),
+    status: "Pending"
+  }));
+
+  saveWorkflowRecommendations();
+  renderRestockPlan();
+
+  document.getElementById("workflowStatus").textContent =
+    reorderProducts.length +
+    " products require restocking. Recommendations generated successfully.";
+
+  container.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
 render();
 </script>
 </body>

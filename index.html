@@ -573,6 +573,184 @@ body.dark .workflow-empty {
 </div>
 </section>
 
+<!-- MARKET INSIGHTS -->
+<section class="view" id="market">
+
+  <header>
+    <div>
+      <h1>Market Insights</h1>
+      <p class="subtitle">Explore market demand and potential products to stock.</p>
+    </div>
+  </header>
+
+  <div class="panel">
+    <h2>Latvia Market Overview</h2>
+    <p class="subtitle">
+      Market indicators from published Latvian and Baltic research.
+    </p>
+
+    <div class="market-grid">
+      <div class="market-card">
+        <span>Online shopping</span>
+        <h2>55%</h2>
+        <p>Latvian respondents purchased clothing, footwear or accessories from foreign websites.</p>
+      </div>
+
+      <div class="market-card">
+        <span>Beauty products</span>
+        <h2>24.2%</h2>
+        <p>Online purchasers who bought cosmetics and beauty products in 2024.</p>
+      </div>
+
+      <div class="market-card">
+        <span>Electronics</span>
+        <h2>21.5%</h2>
+        <p>Online purchasers who bought electronics or household appliances in 2024.</p>
+      </div>
+
+      <div class="market-card">
+        <span>Online retail growth</span>
+        <h2>+15.3%</h2>
+        <p>Latvian online retail turnover growth year-on-year in August 2026.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Product Categories to Explore</h2>
+    <p class="subtitle">
+      These are product ideas based on market-category demand signals,
+      not guaranteed bestsellers.
+    </p>
+
+    <div class="market-products">
+
+      <div class="market-product">
+        <div class="market-emoji">👕</div>
+        <div>
+          <h3>Clothing & Accessories</h3>
+          <p>Everyday clothing, bags, wallets and fashion accessories.</p>
+          <span class="market-badge">Strong online demand</span>
+        </div>
+      </div>
+
+      <div class="market-product">
+        <div class="market-emoji">💄</div>
+        <div>
+          <h3>Beauty & Personal Care</h3>
+          <p>Cosmetic organisers, skincare accessories and beauty tools.</p>
+          <span class="market-badge">Popular online category</span>
+        </div>
+      </div>
+
+      <div class="market-product">
+        <div class="market-emoji">🎧</div>
+        <div>
+          <h3>Technology Accessories</h3>
+          <p>Charging hubs, phone stands, cables and computer accessories.</p>
+          <span class="market-badge">Growing ICT retail</span>
+        </div>
+      </div>
+
+      <div class="market-product">
+        <div class="market-emoji">🛠️</div>
+        <div>
+          <h3>Home Improvement</h3>
+          <p>Storage organisers, basic tools and household accessories.</p>
+          <span class="market-badge">Growing retail category</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Market Growth Indicators</h2>
+    <p class="subtitle">Latvia year-on-year retail turnover growth.</p>
+
+    <div class="growth-item">
+      <div class="growth-heading">
+        <span>Online retail — August 2026</span>
+        <b>+15.3%</b>
+      </div>
+      <div class="growth-track">
+        <div style="width:76.5%"></div>
+      </div>
+    </div>
+
+    <div class="growth-item">
+      <div class="growth-heading">
+        <span>ICT equipment — August 2026</span>
+        <b>+6.7%</b>
+      </div>
+      <div class="growth-track">
+        <div style="width:33.5%"></div>
+      </div>
+    </div>
+
+    <div class="growth-item">
+      <div class="growth-heading">
+        <span>Hardware and building materials — July 2026</span>
+        <b>+17.3%</b>
+      </div>
+      <div class="growth-track">
+        <div style="width:86.5%"></div>
+      </div>
+    </div>
+
+    <p class="market-note">
+      Note: The figures come from different reporting months.
+      They are not direct comparisons of product profitability.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>Product Purchase Evaluation</h2>
+    <p class="subtitle">
+      Enter supplier and selling prices to evaluate a product before
+      adding it to your inventory.
+    </p>
+
+    <div class="purchase-form">
+      <input id="marketProductName" placeholder="Product name">
+      <input id="marketBuyPrice" type="number" min="0" step="0.01"
+        placeholder="Supplier price (€)">
+      <input id="marketSellPrice" type="number" min="0" step="0.01"
+        placeholder="Expected selling price (€)">
+      <input id="marketDemand" type="number" min="0" max="100"
+        placeholder="Estimated demand (%)">
+
+      <button class="primary" onclick="evaluateMarketProduct()">
+        Evaluate Product
+      </button>
+    </div>
+
+    <div id="marketEvaluation"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Market Research Sources</h2>
+    <p class="market-note">
+      Central Statistical Bureau of Latvia — Retail trade statistics
+      and online purchasing data.
+    </p>
+    <p>
+      <a href="https://stat.gov.lv/en/statistics-themes/trade-and-services/trade-and-services/press-releases/28675-retail-trade-august"
+         target="_blank" rel="noopener">View August 2026 retail statistics</a>
+    </p>
+    <p>
+      <a href="https://stat.gov.lv/en/statistics-themes/information-technologies/ict-houeseholds/press-releases/20970-internet-usage?themeCode=EK"
+         target="_blank" rel="noopener">View online purchasing statistics</a>
+    </p>
+    <p>
+      <a href="https://gemius.com/ee/blog/gemius-e-commerce-study-clothing-and-accessories-are-the-most-popular-cross-border-e-commerce/"
+         target="_blank" rel="noopener">View Baltic e-commerce research</a>
+    </p>
+  </div>
+
+</section>
+
+
 <!-- AI ASSISTANT -->
 <section class="view" id="assistant">
 <header>

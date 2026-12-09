@@ -657,28 +657,174 @@ function save() {
   render();
 }
 
+
 function askAI() {
-  const q=document.getElementById("question").value.trim().toLowerCase();
-  if(!q) return;
+  const input = document.getElementById("question");
+  const q = input.value.trim().toLowerCase();
 
-  let answer="Try asking about stock, product quantity or inventory value.";
-
-  if(q.includes("stock") || q.includes("restock") || q.includes("low")) {
-    const low=products.filter(p=>p.quantity<=p.reorder);
-    answer=low.length
-      ? low.map(p=>p.name+" ("+p.quantity+" units)").join(", ")
-      : "All products have sufficient stock.";
-  } else if(q.includes("value") || q.includes("worth")) {
-    const value=products.reduce((s,p)=>s+p.quantity*p.price,0);
-    answer="Your inventory value is €"+value.toFixed(2);
-  } else if(q.includes("product") || q.includes("how many")) {
-    answer="You have "+products.length+" products.";
+  if (!q) {
+    alert("Please enter a question.");
+    return;
   }
 
-  const chat=document.getElementById("chat");
-  chat.innerHTML+="<p><b>You:</b> "+escapeHTML(q)+"</p>";
-  chat.innerHTML+="<p><b>StockWise:</b> "+escapeHTML(answer)+"</p>";
-  document.getElementById("question").value="";
+  let answer = "";
+
+  // 1. Products that need reordering
+  if (
+    q.includes("reorder") ||
+    q.includes("re-order") ||
+    q.includes("re order") ||
+    q.includes("restock") ||
+    q.includes("should i order") ||
+    q.includes("need to order")
+  ) {
+    const reorderProducts = products.filter(
+      p => p.quantity <= p.reorder
+    );
+
+    answer = reorderProducts.length
+      ? "These products need reordering: " +
+        reorderProducts.map(p =>
+          `${p.name} (${p.quantity} units left, reorder level: ${p.reorder})`
+        ).join("; ")
+      : "No products currently need reordering. All stock levels are sufficient.";
+  }
+
+  // 2. Highest stock
+  else if (
+    q.includes("highest stock") ||
+    q.includes("most stock") ||
+    q.includes("maximum stock")
+  ) {
+    const highest = Math.max(...products.map(p => p.quantity));
+    const matches = products.filter(p => p.quantity === highest);
+
+    answer = matches.map(p =>
+      `${p.name} (${p.quantity} units)`
+    ).join(", ");
+  }
+
+  // 3. Lowest stock
+  else if (
+    q.includes("lowest stock") ||
+    q.includes("least stock") ||
+    q.includes("minimum stock")
+  ) {
+    if (products.length === 0) {
+      answer = "There are no products in your inventory.";
+    } else {
+      const lowest = Math.min(...products.map(p => p.quantity));
+      const matches = products.filter(p => p.quantity === lowest);
+
+      answer = matches.map(p =>
+        `${p.name} (${p.quantity} units)`
+      ).join(", ");
+    }
+  }
+
+  // 4. Out-of-stock products
+  else if (
+    q.includes("out of stock") ||
+    q.includes("no stock") ||
+    q.includes("zero stock")
+  ) {
+    const outOfStock = products.filter(p => p.quantity === 0);
+
+    answer = outOfStock.length
+      ? "Out-of-stock products: " +
+        outOfStock.map(p => p.name).join(", ")
+      : "There are no out-of-stock products.";
+  }
+
+  // 5. Low-stock products
+  else if (
+    q.includes("low stock") ||
+    q.includes("running low") ||
+    q.includes("stock alert")
+  ) {
+    const low = products.filter(
+      p => p.quantity > 0 && p.quantity <= p.reorder
+    );
+
+    answer = low.length
+      ? "Low-stock products: " +
+        low.map(p => `${p.name} (${p.quantity} units)`).join(", ")
+      : "There are no low-stock products.";
+  }
+
+  // 6. Total inventory quantity
+  else if (
+    q.includes("total units") ||
+    q.includes("how many units") ||
+    q.includes("total quantity") ||
+    q.includes("quantity in total")
+  ) {
+    const totalUnits = products.reduce(
+      (sum, p) => sum + p.quantity, 0
+    );
+
+    answer = `You have ${totalUnits} units in total inventory.`;
+  }
+
+  // 7. Inventory value
+  else if (
+    q.includes("value") ||
+    q.includes("worth") ||
+    q.includes("inventory cost")
+  ) {
+    const value = products.reduce(
+      (sum, p) => sum + p.quantity * p.price, 0
+    );
+
+    answer = `Your total inventory value is €${value.toFixed(2)}.`;
+  }
+
+  // 8. Product count
+  else if (
+    q.includes("how many products") ||
+    q.includes("number of products") ||
+    q.includes("product count") ||
+    q.includes("how many items")
+  ) {
+    answer = `You have ${products.length} products in your inventory.`;
+  }
+
+  // 9. Show all products
+  else if (
+    q.includes("show all") ||
+    q.includes("list products") ||
+    q.includes("all products")
+  ) {
+    answer = products.length
+      ? "Your products: " +
+        products.map(p => `${p.name} (${p.quantity} units)`).join(", ")
+      : "Your inventory is empty.";
+  }
+
+  // 10. Product name lookup
+  else {
+    const found = products.filter(p =>
+      q.includes(p.name.toLowerCase())
+    );
+
+    if (found.length) {
+      answer = found.map(p =>
+        `${p.name}: ${p.quantity} units available. Reorder level: ${p.reorder}. Price: €${p.price.toFixed(2)}.`
+      ).join(" ");
+    } else {
+      answer = "Sorry, I couldn't understand that question. Try asking about reordering, low stock, product quantity, highest stock or inventory value.";
+    }
+  }
+
+  const chat = document.getElementById("chat");
+
+  chat.innerHTML +=
+    `<p><b>You:</b> ${escapeHTML(input.value.trim())}</p>`;
+
+  chat.innerHTML +=
+    `<p><b>StockWise:</b> ${escapeHTML(answer)}</p>`;
+
+  input.value = "";
 }
 
 function exportCSV() {

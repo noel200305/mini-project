@@ -648,6 +648,104 @@ body.dark .market-product h3 {
   display: block;
 }
 
+/* DARK NEON INVENTORY CHARTS */
+.neon-inventory-panel {
+  background: #101a2d !important;
+  color: #eef4ff !important;
+  border: 1px solid #293b58;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 35px rgba(0,0,0,.20);
+}
+
+.neon-inventory-panel h2 {
+  color: #eef4ff !important;
+}
+
+.neon-inventory-panel p {
+  color: #8fa2bd !important;
+}
+
+.neon-chart-tag {
+  display: inline-block;
+  padding: 8px 13px;
+  border-radius: 9px;
+  background: #242044;
+  border: 1px solid #514078;
+  color: #d7bdff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.neon-legend {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+  color: #dce7fa;
+  font-size: 12px;
+}
+
+.neon-legend span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.neon-legend i {
+  width: 10px;
+  height: 10px;
+  display: inline-block;
+  border-radius: 50%;
+}
+
+.legend-purple {
+  background: #a56bff;
+  box-shadow: 0 0 10px #a56bff;
+}
+
+.legend-cyan {
+  background: #27d9d0;
+  box-shadow: 0 0 10px #27d9d0;
+}
+
+.neon-chart-area {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  background: linear-gradient(145deg, #111e34, #0b1425);
+  border: 1px solid #263753;
+  border-radius: 13px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.neon-chart-area canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.neon-chart-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  color: #8fa2bd;
+  font-size: 11px;
+}
+
+@media(max-width:600px) {
+  .neon-chart-area {
+    height: 250px;
+  }
+
+  .neon-chart-footer {
+    flex-direction: column;
+  }
+}
+
 </style>
 </head>
 
@@ -784,21 +882,32 @@ body.dark .market-product h3 {
 
 <div class="grid">
   <div class="panel">
-    <h2>Inventory Statistics</h2>
-    <p>Monthly stock movement</p>
-    <div class="chart">
-      <div class="bar" style="height:45%"></div>
-      <div class="bar" style="height:70%"></div>
-      <div class="bar" style="height:55%"></div>
-      <div class="bar" style="height:85%"></div>
-      <div class="bar" style="height:65%"></div>
-      <div class="bar" style="height:95%"></div>
+  
+<div class="panel neon-inventory-panel">
+  <div class="panel-head">
+    <div>
+      <h2>Inventory Statistics</h2>
+      <p id="neonChartSubtitle">Product stock overview</p>
     </div>
-    <div class="months">
-      <span>Jul</span><span>Aug</span><span>Sep</span>
-      <span>Oct</span><span>Nov</span><span>Dec</span>
-    </div>
+    <span class="neon-chart-tag" id="neonChartTag">LINE GRAPH</span>
   </div>
+
+  <div class="neon-legend">
+    <span><i class="legend-purple"></i> Stock quantity</span>
+    <span><i class="legend-cyan"></i> Product comparison</span>
+  </div>
+
+  <div class="neon-chart-area">
+    <canvas id="neonInventoryChart"></canvas>
+  </div>
+
+  <div class="neon-chart-footer">
+    <span id="neonChartPage">01 / 03</span>
+    <span>Automatically updating from inventory</span>
+  </div>
+</div>
+
+ 
 
   <div class="panel">
     <h2>✧ AI Assistant</h2>
@@ -1733,6 +1842,383 @@ document.addEventListener("DOMContentLoaded", function() {
   renderRestockPlan();
   renderWorkflowNotifications();
 });
+
+/* STOCKWISE AI - AUTOMATIC NEON CHARTS */
+
+(function () {
+  const canvas = document.getElementById("neonInventoryChart");
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d");
+  const tag = document.getElementById("neonChartTag");
+  const subtitle = document.getElementById("neonChartSubtitle");
+  const page = document.getElementById("neonChartPage");
+
+  const purple = "#a56bff";
+  const cyan = "#27d9d0";
+  const pink = "#ff4fa3";
+  const gold = "#f4b84a";
+
+  let chartMode = 0;
+  let modeStarted = performance.now();
+  let animationFrame;
+
+  const chartNames = [
+    "LINE GRAPH",
+    "BAR CHART",
+    "DONUT CHART"
+  ];
+
+  const chartDescriptions = [
+    "Product quantities and reorder levels",
+    "Compare product stock quantities",
+    "Stock distribution by category"
+  ];
+
+  function getProducts() {
+    // Use the existing StockWise products array.
+    if (typeof products !== "undefined" && Array.isArray(products)) {
+      return products;
+    }
+
+    try {
+      return JSON.parse(
+        localStorage.getItem("stockwiseClick")
+      ) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = Math.max(1, rect.width * dpr);
+    canvas.height = Math.max(1, rect.height * dpr);
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function roundedBar(x, y, width, height, color) {
+    if (height <= 0) return;
+
+    ctx.save();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 13;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, 7);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawText(text, x, y, color = "#8fa2bd", size = 11) {
+    ctx.fillStyle = color;
+    ctx.font = `${size}px Arial`;
+    ctx.textAlign = "center";
+    ctx.fillText(text, x, y);
+  }
+
+  function drawGrid(w, h, maxValue) {
+    const left = 42;
+    const right = w - 15;
+    const top = 18;
+    const bottom = h - 42;
+
+    ctx.strokeStyle = "#26344d";
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i <= 4; i++) {
+      const y = top + (bottom - top) * i / 4;
+
+      ctx.beginPath();
+      ctx.moveTo(left, y);
+      ctx.lineTo(right, y);
+      ctx.stroke();
+
+      drawText(
+        Math.round(maxValue * (4 - i) / 4),
+        20,
+        y + 4
+      );
+    }
+
+    return { left, right, top, bottom };
+  }
+
+  function drawLineChart(list, progress, w, h) {
+    const items = list.slice(0, 7);
+    if (!items.length) return;
+
+    const quantities = items.map(p => Number(p.qty) || 0);
+    const reorder = items.map(p => Number(p.reorder) || 0);
+
+    const max = Math.max(10, ...quantities, ...reorder) * 1.2;
+    const area = drawGrid(w, h, max);
+
+    const x = i => area.left +
+      (area.right - area.left) *
+      (items.length === 1 ? 0.5 : i / (items.length - 1));
+
+    const y = value => area.bottom -
+      (value / max) * (area.bottom - area.top);
+
+    function drawSeries(values, color) {
+      const points = values.map((value, i) => ({
+        x: x(i),
+        y: y(value)
+      }));
+
+      const segments = Math.max(1, points.length - 1);
+      const visible = progress * segments;
+      const complete = Math.floor(visible);
+      const fraction = visible - complete;
+
+      const shown = points.slice(0, Math.min(complete + 1, points.length));
+
+      if (complete < points.length - 1 && shown.length) {
+        const a = points[complete];
+        const b = points[complete + 1];
+
+        shown.push({
+          x: a.x + (b.x - a.x) * fraction,
+          y: a.y + (b.y - a.y) * fraction
+        });
+      }
+
+      if (shown.length > 1) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(shown[0].x, shown[0].y);
+
+        for (let i = 1; i < shown.length; i++) {
+          const prev = shown[i - 1];
+          const current = shown[i];
+          const midX = (prev.x + current.x) / 2;
+
+          ctx.quadraticCurveTo(
+            midX, prev.y,
+            midX, (prev.y + current.y) / 2
+          );
+        }
+
+        const last = shown[shown.length - 1];
+        ctx.lineTo(last.x, last.y);
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 12;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      points.forEach((point, i) => {
+        if (i / segments > progress) return;
+
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+    }
+
+    drawSeries(quantities, purple);
+    drawSeries(reorder, cyan);
+
+    items.forEach((p, i) => {
+      drawText(
+        String(p.name || "Product").slice(0, 10),
+        x(i),
+        area.bottom + 20,
+        "#aebdd2",
+        10
+      );
+    });
+  }
+
+  function drawBarChart(list, progress, w, h) {
+    const items = list.slice(0, 7);
+    if (!items.length) return;
+
+    const max = Math.max(
+      10,
+      ...items.map(p => Number(p.qty) || 0),
+      ...items.map(p => Number(p.reorder) || 0)
+    ) * 1.2;
+
+    const area = drawGrid(w, h, max);
+    const groupWidth = (area.right - area.left) / items.length;
+    const barWidth = Math.min(17, groupWidth * 0.22);
+
+    items.forEach((p, i) => {
+      const center = area.left + groupWidth * (i + 0.5);
+      const values = [
+        { value: Number(p.qty) || 0, color: purple, offset: -barWidth / 2 },
+        { value: Number(p.reorder) || 0, color: cyan, offset: barWidth / 2 }
+      ];
+
+      values.forEach(item => {
+        const fullHeight =
+          item.value / max * (area.bottom - area.top);
+
+        const height = fullHeight * progress;
+        roundedBar(
+          center + item.offset - barWidth / 2,
+          area.bottom - height,
+          barWidth,
+          height,
+          item.color
+        );
+      });
+
+      drawText(
+        String(p.name || "Product").slice(0, 10),
+        center,
+        area.bottom + 20,
+        "#aebdd2",
+        10
+      );
+    });
+  }
+
+  function drawDonutChart(list, progress, w, h) {
+    const categories = {};
+
+    list.forEach(p => {
+      const category = p.category || "Other";
+      categories[category] =
+        (categories[category] || 0) + (Number(p.qty) || 0);
+    });
+
+    const entries = Object.entries(categories)
+      .filter(item => item[1] > 0)
+      .sort((a, b) => b[1] - a[1]);
+
+    if (!entries.length) return;
+
+    const colors = [purple, cyan, pink, gold, "#5c9dff"];
+    const total = entries.reduce((sum, item) => sum + item[1], 0);
+    const cx = w * 0.36;
+    const cy = h * 0.51;
+    const radius = Math.min(105, h * 0.38);
+    const thickness = radius * 0.34;
+
+    let start = -Math.PI / 2;
+
+    entries.forEach(([name, value], i) => {
+      const angle = value / total * Math.PI * 2;
+      const visibleAngle = angle * progress;
+      const color = colors[i % colors.length];
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, start, start + visibleAngle);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = thickness;
+      ctx.lineCap = "round";
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 12;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      start += angle;
+    });
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#eef4ff";
+    ctx.font = "bold 25px Arial";
+    ctx.fillText(total, cx, cy + 5);
+
+    ctx.fillStyle = "#8fa2bd";
+    ctx.font = "12px Arial";
+    ctx.fillText("Total units", cx, cy + 25);
+
+    entries.forEach(([name, value], i) => {
+      const color = colors[i % colors.length];
+      const y = 55 + i * 38;
+
+      ctx.beginPath();
+      ctx.arc(w * 0.68, y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 9;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#eef4ff";
+      ctx.font = "12px Arial";
+      ctx.fillText(name.slice(0, 17), w * 0.68 + 15, y + 4);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#8fa2bd";
+      ctx.fillText(
+        Math.round(value / total * 100) + "%",
+        w - 12,
+        y + 4
+      );
+    });
+  }
+
+  function drawChart(now) {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+
+    if (!w || !h) return;
+
+    const elapsed = now - modeStarted;
+
+    // Five seconds for each chart.
+    if (elapsed >= 5000) {
+      chartMode = (chartMode + 1) % 3;
+      modeStarted = now;
+    }
+
+    const currentElapsed = now - modeStarted;
+    const progress = Math.min(1, currentElapsed / 1600);
+
+    const smoothProgress =
+      1 - Math.pow(1 - progress, 3);
+
+    tag.textContent = chartNames[chartMode];
+    subtitle.textContent = chartDescriptions[chartMode];
+    page.textContent = `0${chartMode + 1} / 03`;
+
+    ctx.clearRect(0, 0, w, h);
+
+    const list = getProducts();
+
+    if (!list.length) {
+      ctx.fillStyle = "#aebdd2";
+      ctx.textAlign = "center";
+      ctx.font = "15px Arial";
+      ctx.fillText("Add products to display inventory charts", w / 2, h / 2);
+    } else if (chartMode === 0) {
+      drawLineChart(list, smoothProgress, w, h);
+    } else if (chartMode === 1) {
+      drawBarChart(list, smoothProgress, w, h);
+    } else {
+      drawDonutChart(list, smoothProgress, w, h);
+    }
+
+    animationFrame = requestAnimationFrame(drawChart);
+  }
+
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
+
+  if (animationFrame) cancelAnimationFrame(animationFrame);
+
+  modeStarted = performance.now();
+  animationFrame = requestAnimationFrame(drawChart);
+
+})();
 
 
 function askAI() {

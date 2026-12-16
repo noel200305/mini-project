@@ -640,7 +640,13 @@ body.dark .market-product h3 {
     display: none;
   }
 }
+.sidebar-ads .ad-product {
+  display: none;
+}
 
+.sidebar-ads .ad-product.active {
+  display: block;
+}
 
 </style>
 </head>
@@ -1875,43 +1881,28 @@ function addAdvertisedProduct(name, category, price) {
       name + " is ready to be added to your inventory.");
 }
   
-const adProducts = [
-  {
-    name: "Wireless Headphones",
-    category: "Electronics",
-    price: "€49.99",
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300"
-  },
-  {
-    name: "Smart Watch",
-    category: "Electronics",
-    price: "€79.99",
-    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300"
-  },
-  {
-    name: "Modern Chair",
-    category: "Furniture",
-    price: "€89.99",
-    image: "https://images.unsplash.com/photo-1503602642458-232111445657?w=300"
-  }
-];
+const advertisements = document.querySelectorAll(
+  ".sidebar-ads .ad-product"
+);
 
-let currentAd = 0;
+let currentAdvertisement = 0;
 
 function changeAdvertisement() {
-  const product = adProducts[currentAd];
+  advertisements.forEach((ad, index) => {
+    ad.classList.toggle(
+      "active",
+      index === currentAdvertisement
+    );
+  });
 
-  document.getElementById("adImage").src = product.image;
-  document.getElementById("adName").textContent = product.name;
-  document.getElementById("adCategory").textContent = product.category;
-  document.getElementById("adPrice").textContent = product.price;
-
-  currentAd = (currentAd + 1) % adProducts.length;
+  currentAdvertisement =
+    (currentAdvertisement + 1) % advertisements.length;
 }
 
-changeAdvertisement();
-setInterval(changeAdvertisement, 5000);
-
+if (advertisements.length > 0) {
+  changeAdvertisement();
+  setInterval(changeAdvertisement, 5000);
+}
 
 function exportCSV() {
   const rows=[

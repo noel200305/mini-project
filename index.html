@@ -1874,6 +1874,44 @@ function addAdvertisedProduct(name, category, price) {
     (document.getElementById("workflowStatus").textContent =
       name + " is ready to be added to your inventory.");
 }
+  
+const adProducts = [
+  {
+    name: "Wireless Headphones",
+    category: "Electronics",
+    price: "€49.99",
+    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300"
+  },
+  {
+    name: "Smart Watch",
+    category: "Electronics",
+    price: "€79.99",
+    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300"
+  },
+  {
+    name: "Modern Chair",
+    category: "Furniture",
+    price: "€89.99",
+    image: "https://images.unsplash.com/photo-1503602642458-232111445657?w=300"
+  }
+];
+
+let currentAd = 0;
+
+function changeAdvertisement() {
+  const product = adProducts[currentAd];
+
+  document.getElementById("adImage").src = product.image;
+  document.getElementById("adName").textContent = product.name;
+  document.getElementById("adCategory").textContent = product.category;
+  document.getElementById("adPrice").textContent = product.price;
+
+  currentAd = (currentAd + 1) % adProducts.length;
+}
+
+changeAdvertisement();
+setInterval(changeAdvertisement, 5000);
+
 
 function exportCSV() {
   const rows=[

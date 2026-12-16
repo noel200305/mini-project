@@ -563,6 +563,84 @@ body.dark .market-product h3 {
   }
 }
 
+/* SIDEBAR PRODUCT ADVERTISEMENTS */
+
+.sidebar-ads {
+  margin-top: 30px;
+  padding: 10px;
+  border-top: 1px solid #49416e;
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.sidebar-ads h3 {
+  color: #c4b8ff;
+  font-size: 15px;
+  margin-bottom: 15px;
+}
+
+.ad-product {
+  background: #302c4d;
+  border: 1px solid #49416e;
+  border-radius: 9px;
+  padding: 10px;
+  margin-bottom: 13px;
+}
+
+.ad-product img {
+  width: 100%;
+  height: 85px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.ad-product h4 {
+  color: white;
+  font-size: 12px;
+  margin: 9px 0 5px;
+}
+
+.ad-product p {
+  color: #c0bbd5;
+  font-size: 10px;
+  margin: 4px 0;
+}
+
+.ad-product strong {
+  display: block;
+  color: #a99aff;
+  font-size: 14px;
+  margin: 8px 0;
+}
+
+.ad-product button {
+  width: 100%;
+  padding: 8px 5px;
+  border: none;
+  border-radius: 5px;
+  background: #7964e8;
+  color: white;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.ad-product button:hover {
+  background: #927ff5;
+}
+
+.ad-footer {
+  color: #aaa;
+  font-size: 10px;
+  text-align: center;
+}
+
+/* Hide sidebar advertisements on small screens */
+@media(max-width:650px) {
+  .sidebar-ads {
+    display: none;
+  }
+}
+
 
 </style>
 </head>
@@ -579,6 +657,47 @@ body.dark .market-product h3 {
     <button onclick="showPage('assistant',this)">✧ AI Assistant</button>
     <button onclick="showPage('workflow',this)">⌘ AI Workflow</button>
   </nav>
+  
+<!-- FEATURED PRODUCT ADVERTISEMENTS -->
+<div class="sidebar-ads">
+  <h3>✨ Featured Products</h3>
+
+  <div class="ad-product">
+    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300"
+         alt="Wireless headphones">
+    <h4>Wireless Headphones</h4>
+    <p>Premium sound experience</p>
+    <strong>€49.99</strong>
+    <button onclick="addAdvertisedProduct('Wireless Headphones','Electronics',49.99)">
+      Add to Inventory
+    </button>
+  </div>
+
+  <div class="ad-product">
+    <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300"
+         alt="Smart watch">
+    <h4>Smart Watch</h4>
+    <p>Smart lifestyle technology</p>
+    <strong>€79.99</strong>
+    <button onclick="addAdvertisedProduct('Smart Watch','Electronics',79.99)">
+      Add to Inventory
+    </button>
+  </div>
+
+  <div class="ad-product">
+    <img src="https://images.unsplash.com/photo-1503602642458-232111445657?w=300"
+         alt="Modern chair">
+    <h4>Modern Chair</h4>
+    <p>Comfortable home furniture</p>
+    <strong>€89.99</strong>
+    <button onclick="addAdvertisedProduct('Modern Chair','Home',89.99)">
+      Add to Inventory
+    </button>
+  </div>
+
+  <p class="ad-footer">Featured product promotions</p>
+</div>
+
 </aside>
 
 <main>
@@ -1732,6 +1851,28 @@ function askAI() {
     `<p><b>StockWise:</b> ${escapeHTML(answer)}</p>`;
 
   input.value = "";
+}
+
+// ADD ADVERTISED PRODUCT TO INVENTORY
+
+function addAdvertisedProduct(name, category, price) {
+  openModal();
+
+  document.getElementById("name").value = name;
+  document.getElementById("sku").value =
+    "AD-" + Date.now().toString().slice(-8);
+
+  document.getElementById("category").value = category;
+  document.getElementById("quantity").value = 10;
+  document.getElementById("price").value = price;
+  document.getElementById("reorder").value = 5;
+
+  document.getElementById("modalTitle").textContent =
+    "Add Featured Product";
+
+  document.getElementById("workflowStatus") &&
+    (document.getElementById("workflowStatus").textContent =
+      name + " is ready to be added to your inventory.");
 }
 
 function exportCSV() {

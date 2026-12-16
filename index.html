@@ -881,9 +881,7 @@ body.dark .market-product h3 {
 </div>
 
 <div class="grid">
-  <div class="panel">
-  
-<div class="panel neon-inventory-panel">
+  <div class="panel neon-inventory-panel">
   <div class="panel-head">
     <div>
       <h2>Inventory Statistics</h2>
@@ -1951,7 +1949,7 @@ document.addEventListener("DOMContentLoaded", function() {
     const items = list.slice(0, 7);
     if (!items.length) return;
 
-    const quantities = items.map(p => Number(p.qty) || 0);
+   const quantities = items.map(p => Number(p.quantity) || 0);
     const reorder = items.map(p => Number(p.reorder) || 0);
 
     const max = Math.max(10, ...quantities, ...reorder) * 1.2;
@@ -2049,7 +2047,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     const max = Math.max(
       10,
-      ...items.map(p => Number(p.qty) || 0),
+    ...items.map(p => Number(p.quantity) || 0),
       ...items.map(p => Number(p.reorder) || 0)
     ) * 1.2;
 
@@ -2060,7 +2058,7 @@ document.addEventListener("DOMContentLoaded", function() {
     items.forEach((p, i) => {
       const center = area.left + groupWidth * (i + 0.5);
       const values = [
-        { value: Number(p.qty) || 0, color: purple, offset: -barWidth / 2 },
+        { value: Number(p.quantity) || 0, color: purple, offset: -barWidth / 2 },
         { value: Number(p.reorder) || 0, color: cyan, offset: barWidth / 2 }
       ];
 
@@ -2094,7 +2092,7 @@ document.addEventListener("DOMContentLoaded", function() {
     list.forEach(p => {
       const category = p.category || "Other";
       categories[category] =
-        (categories[category] || 0) + (Number(p.qty) || 0);
+        (categories[category] || 0) + (Number(p.quantity) || 0);
     });
 
     const entries = Object.entries(categories)
